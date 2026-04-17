@@ -9,17 +9,24 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 OUTPUT_DIR="$PROJECT_DIR/build"
 
-echo "Building Nocturne in release mode..."
+echo "Building Nocturne in release mode (universal binary)..."
 cd "$PROJECT_DIR"
-swift build -c release
+
+# Build for both architectures separately
+swift build -c release --triple x86_64-apple-macosx
+swift build -c release --triple arm64-apple-macosx
+
+echo "Creating universal binary with lipo..."
+X86_BIN=".build/x86_64-apple-macosx/release/$EXECUTABLE"
+ARM_BIN=".build/arm64-apple-macosx/release/$EXECUTABLE"
 
 echo "Creating app bundle..."
 rm -rf "$OUTPUT_DIR/$BUNDLE_NAME"
 mkdir -p "$OUTPUT_DIR/$BUNDLE_NAME/Contents/MacOS"
 mkdir -p "$OUTPUT_DIR/$BUNDLE_NAME/Contents/Resources"
 
-# Copy executable
-cp "$BUILD_DIR/$EXECUTABLE" "$OUTPUT_DIR/$BUNDLE_NAME/Contents/MacOS/$EXECUTABLE"
+# Merge into universal binary
+lipo -create "$X86_BIN" "$ARM_BIN" -output "$OUTPUT_DIR/$BUNDLE_NAME/Contents/MacOS/$EXECUTABLE"
 
 # Copy Info.plist
 cp "$PROJECT_DIR/Resources/Info.plist" "$OUTPUT_DIR/$BUNDLE_NAME/Contents/"
