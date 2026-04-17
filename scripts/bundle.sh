@@ -39,6 +39,10 @@ fi
 # Create PkgInfo
 echo -n "APPL????" > "$OUTPUT_DIR/$BUNDLE_NAME/Contents/PkgInfo"
 
+# Ad-hoc sign (required for Apple Silicon)
+echo "Ad-hoc signing..."
+codesign --force --deep --sign - "$OUTPUT_DIR/$BUNDLE_NAME"
+
 echo "App bundle created at: $OUTPUT_DIR/$BUNDLE_NAME"
 echo ""
 echo "To run:  open \"$OUTPUT_DIR/$BUNDLE_NAME\""
