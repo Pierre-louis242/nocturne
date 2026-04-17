@@ -251,13 +251,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.title = "On Duty Settings"
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
+            window.titlebarSeparatorStyle = .none
             window.titleVisibility = .visible
             window.setContentSize(NSSize(width: 420, height: 340))
             window.center()
             settingsWindow = window
         }
-        settingsWindow?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        // Delay activation so the menu fully dismisses first
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            self.settingsWindow?.makeKeyAndOrderFront(nil)
+        }
     }
 
     @objc private func quit() {
