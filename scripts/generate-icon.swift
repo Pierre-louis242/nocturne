@@ -15,7 +15,7 @@ func generateIcon(size: Int) -> NSImage {
     }
 
     let center = CGPoint(x: s / 2, y: s / 2)
-    let moonRadius = s * 0.42
+    let moonRadius = s * 0.33
     let padding = s * 0.08
 
     // Background: rounded rect with dark navy gradient
