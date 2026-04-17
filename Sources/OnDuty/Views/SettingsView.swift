@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var state: OnDutyState
+    var onHotkeyChanged: (() -> Void)?
 
     var body: some View {
         TabView {
@@ -17,7 +18,7 @@ struct SettingsView: View {
             AppsTab(state: state)
                 .tabItem { Label("Apps", systemImage: "app.badge") }
 
-            HotkeyTab(state: state)
+            HotkeyTab(state: state, onHotkeyChanged: onHotkeyChanged)
                 .tabItem { Label("Hotkey", systemImage: "keyboard") }
         }
         .frame(width: 420, height: 320)

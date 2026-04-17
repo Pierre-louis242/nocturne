@@ -1,38 +1,115 @@
 import AppKit
+import Combine
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
-    private var timer: Timer?
-    private var isActive = false
-    private var eventMonitor: Any?
     private var settingsWindow: NSWindow?
+
+    // Shared state
+    let state = OnDutyState()
+
+    // Managers
+    private var sessionTracker: SessionTracker!
+    private var batteryMonitor: BatteryMonitor!
+    private var scheduleManager: ScheduleManager!
+    private var appWatcher: AppWatcher!
+    private var hotkeyManager: HotkeyManager!
+    private var notificationManager: NotificationManager!
+
+    // Ping timer
+    private var timer: Timer?
+    private var intervalCancellable: AnyCancellable?
+
+    private static let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss"
+        return f
+    }()
 
     // MARK: - Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
-        setupEventMonitor()
         KeySimulator.requestAccessibilityPermission()
-        activate()
+        setupManagers()
+        observeIntervalChanges()
+        activate(manual: false)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         deactivate()
-        if let monitor = eventMonitor {
-            NSEvent.removeMonitor(monitor)
+        batteryMonitor.stop()
+        scheduleManager.stop()
+        appWatcher.stop()
+        hotkeyManager.stop()
+    }
+
+    // MARK: - Manager Setup
+
+    private func setupManagers() {
+        notificationManager = NotificationManager(state: state)
+        notificationManager.requestPermission()
+        notificationManager.onPauseRequested = { [weak self] in
+            self?.deactivate()
         }
+
+        sessionTracker = SessionTracker(state: state)
+
+        batteryMonitor = BatteryMonitor(state: state, notificationManager: notificationManager)
+        batteryMonitor.onShouldPause = { [weak self] in
+            self?.deactivate()
+        }
+        batteryMonitor.start()
+
+        scheduleManager = ScheduleManager(state: state, notificationManager: notificationManager)
+        scheduleManager.onShouldPause = { [weak self] in
+            self?.deactivate()
+        }
+        scheduleManager.onShouldResume = { [weak self] in
+            self?.activate(manual: false)
+        }
+        scheduleManager.start()
+
+        appWatcher = AppWatcher(state: state)
+        appWatcher.onShouldActivate = { [weak self] in
+            self?.activate(manual: false)
+        }
+        appWatcher.onShouldDeactivate = { [weak self] in
+            self?.deactivate()
+        }
+        appWatcher.start()
+
+        hotkeyManager = HotkeyManager(state: state)
+        hotkeyManager.onToggle = { [weak self] in
+            self?.toggle()
+        }
+        hotkeyManager.start()
+    }
+
+    private func observeIntervalChanges() {
+        intervalCancellable = state.$pingInterval
+            .dropFirst()
+            .sink { [weak self] _ in
+                guard let self, self.state.isActive else { return }
+                self.startTimer()
+            }
     }
 
     // MARK: - Status Item
 
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        if let button = statusItem.button {
+            button.target = self
+            button.action = #selector(statusItemClicked)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
         updateIcon()
     }
 
     private func updateIcon() {
-        let symbolName = isActive ? "cup.and.saucer.fill" : "cup.and.saucer"
+        let symbolName = state.isActive ? "cup.and.saucer.fill" : "cup.and.saucer"
         if let button = statusItem.button {
             let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "On Duty")
             image?.isTemplate = true
@@ -40,47 +117,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: - Event Monitor (Left-click vs Right-click)
+    // MARK: - Click Handling
 
-    private func setupEventMonitor() {
-        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseUp, .rightMouseUp]) { [weak self] event in
-            guard let self,
-                  let button = self.statusItem.button,
-                  event.window == button.window else {
-                return event
-            }
-
-            if event.type == .leftMouseUp {
-                self.toggle()
-                return nil // consume the event
-            } else if event.type == .rightMouseUp {
-                self.showMenu()
-                return nil
-            }
-
-            return event
+    @objc private func statusItemClicked() {
+        guard let event = NSApp.currentEvent else { return }
+        if event.type == .rightMouseUp {
+            showMenu()
+        } else {
+            toggle()
         }
     }
 
-    // MARK: - Toggle
+    // MARK: - Toggle / Activate / Deactivate
 
     private func toggle() {
-        if isActive {
+        if state.isActive {
             deactivate()
         } else {
-            activate()
+            activate(manual: true)
         }
     }
 
-    private func activate() {
-        isActive = true
+    private func activate(manual: Bool) {
+        guard !state.isActive else { return }
+        if manual {
+            state.isManualOverride = true
+            state.notifiedThisOverride = false
+        }
+        state.isActive = true
         updateIcon()
+        sessionTracker.sessionStarted()
         startTimer()
     }
 
     private func deactivate() {
-        isActive = false
+        guard state.isActive else { return }
+        state.isActive = false
+        state.isManualOverride = false
+        state.notifiedThisOverride = false
         updateIcon()
+        sessionTracker.sessionStopped()
         stopTimer()
     }
 
@@ -88,11 +164,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func startTimer() {
         stopTimer()
-        // Fire immediately, then every 59 seconds
-        KeySimulator.simulateF15()
-        timer = Timer.scheduledTimer(withTimeInterval: 59, repeats: true) { _ in
-            KeySimulator.simulateF15()
+        ping()
+        timer = Timer.scheduledTimer(withTimeInterval: TimeInterval(state.pingInterval), repeats: true) { [weak self] _ in
+            self?.ping()
         }
+    }
+
+    private func ping() {
+        KeySimulator.simulateF15()
+        state.lastPing = Date()
+        sessionTracker.checkMidnightRollover()
     }
 
     private func stopTimer() {
@@ -105,10 +186,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showMenu() {
         let menu = NSMenu()
 
-        let statusText = isActive ? "On Duty: Active" : "On Duty: Inactive"
+        let statusText = state.isActive ? "On Duty: Active" : "On Duty: Inactive"
         let statusMenuItem = NSMenuItem(title: statusText, action: nil, keyEquivalent: "")
         statusMenuItem.isEnabled = false
         menu.addItem(statusMenuItem)
+
+        if let lastPing = state.lastPing {
+            let timeStr = Self.timeFormatter.string(from: lastPing)
+            let pingItem = NSMenuItem(title: "Last ping: \(timeStr)", action: nil, keyEquivalent: "")
+            pingItem.isEnabled = false
+            menu.addItem(pingItem)
+
+            if state.isActive {
+                let elapsed = Date().timeIntervalSince(lastPing)
+                let remaining = max(0, Int(Double(state.pingInterval) - elapsed))
+                let nextItem = NSMenuItem(title: "Next ping in: \(remaining)s", action: nil, keyEquivalent: "")
+                nextItem.isEnabled = false
+                menu.addItem(nextItem)
+            }
+        }
 
         if !KeySimulator.hasAccessibilityPermission {
             let permItem = NSMenuItem(title: "Accessibility permission required", action: nil, keyEquivalent: "")
@@ -128,7 +224,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
-        // Clear menu so left-click doesn't trigger it next time
         DispatchQueue.main.async {
             self.statusItem.menu = nil
         }
@@ -138,12 +233,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openSettings() {
         if settingsWindow == nil {
-            let view = SettingsView()
+            let view = SettingsView(state: state, onHotkeyChanged: { [weak self] in
+                self?.hotkeyManager.restart()
+            })
             let hostingController = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: hostingController)
             window.title = "On Duty Settings"
             window.styleMask = [.titled, .closable]
-            window.setContentSize(NSSize(width: 280, height: 120))
+            window.setContentSize(NSSize(width: 420, height: 320))
             window.center()
             settingsWindow = window
         }
