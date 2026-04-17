@@ -6,11 +6,15 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     private static let categoryID = "OVERRIDE_PROMPT"
 
     private let state: OnDutyState
+    private let isAvailable: Bool
     var onPauseRequested: (() -> Void)?
 
     init(state: OnDutyState) {
         self.state = state
+        // UNUserNotificationCenter requires a valid bundle identifier
+        self.isAvailable = Bundle.main.bundleIdentifier != nil
         super.init()
+        guard isAvailable else { return }
         setupCategories()
         UNUserNotificationCenter.current().delegate = self
     }
@@ -36,11 +40,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func requestPermission() {
+        guard isAvailable else { return }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
     func sendOverridePrompt(title: String, body: String) {
-        guard !state.notifiedThisOverride else { return }
+        guard isAvailable, !state.notifiedThisOverride else { return }
         state.notifiedThisOverride = true
 
         let content = UNMutableNotificationContent()
