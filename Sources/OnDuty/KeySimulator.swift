@@ -14,6 +14,7 @@ final class KeySimulator {
     /// Returns true if already granted.
     @discardableResult
     static func requestAccessibilityPermission() -> Bool {
+        guard !AXIsProcessTrusted() else { return true }
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
         return AXIsProcessTrustedWithOptions(options)
     }
