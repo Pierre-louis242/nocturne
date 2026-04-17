@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: NSWindow?
 
     // Shared state
-    let state = OnDutyState()
+    let state = NocturneState()
 
     // Managers
     private var sessionTracker: SessionTracker!
@@ -114,7 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateIcon() {
         let symbolName = state.isActive ? "cup.and.saucer.fill" : "cup.and.saucer"
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "On Duty")
+            let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Nocturne")
             image?.isTemplate = true
             button.image = image
         }
@@ -189,7 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showMenu() {
         let menu = NSMenu()
 
-        let statusText = state.isActive ? "On Duty: Active" : "On Duty: Inactive"
+        let statusText = state.isActive ? "Nocturne: Active" : "Nocturne: Inactive"
         let statusMenuItem = NSMenuItem(title: statusText, action: nil, keyEquivalent: "")
         statusMenuItem.isEnabled = false
         menu.addItem(statusMenuItem)
@@ -219,7 +219,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let versionItem = NSMenuItem(title: "On Duty v2.0.0", action: nil, keyEquivalent: "")
+        let versionItem = NSMenuItem(title: "Nocturne v2.0.0", action: nil, keyEquivalent: "")
         versionItem.isEnabled = false
         versionItem.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: "Version")
         menu.addItem(versionItem)
@@ -229,7 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsItem.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: "Settings")
         menu.addItem(settingsItem)
 
-        let quitItem = NSMenuItem(title: "Quit On Duty", action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit Nocturne", action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: "Quit")
         menu.addItem(quitItem)
@@ -250,7 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             })
             let hostingController = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: hostingController)
-            window.title = "On Duty Settings"
+            window.title = "Nocturne Settings"
             window.styleMask = [.titled, .closable]
             window.setContentSize(NSSize(width: 420, height: 340))
             window.center()

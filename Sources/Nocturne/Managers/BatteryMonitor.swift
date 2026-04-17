@@ -2,13 +2,13 @@ import Foundation
 import IOKit.ps
 
 final class BatteryMonitor {
-    private let state: OnDutyState
+    private let state: NocturneState
     private let notificationManager: NotificationManager
     private var timer: Timer?
 
     var onShouldPause: (() -> Void)?
 
-    init(state: OnDutyState, notificationManager: NotificationManager) {
+    init(state: NocturneState, notificationManager: NotificationManager) {
         self.state = state
         self.notificationManager = notificationManager
     }
@@ -57,8 +57,8 @@ final class BatteryMonitor {
 
         if state.isManualOverride {
             notificationManager.sendOverridePrompt(
-                title: "On Duty",
-                body: "\(reason). Keep On Duty active?"
+                title: "Nocturne",
+                body: "\(reason). Keep Nocturne active?"
             )
         } else {
             onShouldPause?()

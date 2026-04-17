@@ -1,13 +1,13 @@
 import CoreGraphics
 
 final class HotkeyManager {
-    private let state: OnDutyState
+    private let state: NocturneState
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
 
     var onToggle: (() -> Void)?
 
-    init(state: OnDutyState) {
+    init(state: NocturneState) {
         self.state = state
     }
 

@@ -2,14 +2,14 @@ import SwiftUI
 import Carbon.HIToolbox
 
 struct HotkeyTab: View {
-    @ObservedObject var state: OnDutyState
+    @ObservedObject var state: NocturneState
     @State private var isRecording = false
     var onHotkeyChanged: (() -> Void)?
 
     var body: some View {
         Form {
             Section {
-                Text("Set a global keyboard shortcut to toggle On Duty on and off.")
+                Text("Set a global keyboard shortcut to toggle Nocturne on and off.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -5,11 +5,11 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     static let pauseAction = "PAUSE"
     private static let categoryID = "OVERRIDE_PROMPT"
 
-    private let state: OnDutyState
+    private let state: NocturneState
     private let isAvailable: Bool
     var onPauseRequested: (() -> Void)?
 
-    init(state: OnDutyState) {
+    init(state: NocturneState) {
         self.state = state
         // UNUserNotificationCenter requires a valid bundle identifier
         self.isAvailable = Bundle.main.bundleIdentifier != nil

@@ -1,7 +1,7 @@
 import Foundation
 
 final class SessionTracker {
-    private let state: OnDutyState
+    private let state: NocturneState
 
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -9,7 +9,7 @@ final class SessionTracker {
         return f
     }()
 
-    init(state: OnDutyState) {
+    init(state: NocturneState) {
         self.state = state
         resetIfNewDay()
     }

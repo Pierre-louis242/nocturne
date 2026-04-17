@@ -1,14 +1,14 @@
 import AppKit
 
 final class AppWatcher {
-    private let state: OnDutyState
+    private let state: NocturneState
     private var launchObserver: NSObjectProtocol?
     private var terminateObserver: NSObjectProtocol?
 
     var onShouldActivate: (() -> Void)?
     var onShouldDeactivate: (() -> Void)?
 
-    init(state: OnDutyState) {
+    init(state: NocturneState) {
         self.state = state
     }
 

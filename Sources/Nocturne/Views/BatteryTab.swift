@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BatteryTab: View {
-    @ObservedObject var state: OnDutyState
+    @ObservedObject var state: NocturneState
 
     var body: some View {
         Form {

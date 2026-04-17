@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct OnDutyApp: App {
+struct NocturneApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {

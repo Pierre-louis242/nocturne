@@ -1,7 +1,7 @@
 import Foundation
 import Combine
 
-final class OnDutyState: ObservableObject {
+final class NocturneState: ObservableObject {
     // MARK: - Runtime State (not persisted)
 
     @Published var isActive = false

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ScheduleTab: View {
-    @ObservedObject var state: OnDutyState
+    @ObservedObject var state: NocturneState
 
     private let dayLabels = ["S", "M", "T", "W", "T", "F", "S"]
     // Calendar weekday: 1=Sun, 2=Mon, ..., 7=Sat

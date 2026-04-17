@@ -1,15 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-APP_NAME="On Duty"
-BUNDLE_NAME="On Duty.app"
+APP_NAME="Nocturne"
+BUNDLE_NAME="Nocturne.app"
 BUILD_DIR=".build/release"
-EXECUTABLE="OnDuty"
+EXECUTABLE="Nocturne"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 OUTPUT_DIR="$PROJECT_DIR/build"
 
-echo "Building On Duty in release mode..."
+echo "Building Nocturne in release mode..."
 cd "$PROJECT_DIR"
 swift build -c release
 
@@ -33,4 +33,4 @@ echo "To run:  open \"$OUTPUT_DIR/$BUNDLE_NAME\""
 echo ""
 echo "NOTE: On first launch, macOS will prompt for Accessibility permission."
 echo "      Go to System Settings > Privacy & Security > Accessibility"
-echo "      and enable 'On Duty'."
+echo "      and enable 'Nocturne'."

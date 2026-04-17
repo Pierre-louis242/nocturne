@@ -2,7 +2,7 @@ import SwiftUI
 import ServiceManagement
 
 struct GeneralTab: View {
-    @ObservedObject var state: OnDutyState
+    @ObservedObject var state: NocturneState
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     // Timer to refresh session duration display

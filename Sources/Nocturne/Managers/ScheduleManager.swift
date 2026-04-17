@@ -1,7 +1,7 @@
 import Foundation
 
 final class ScheduleManager {
-    private let state: OnDutyState
+    private let state: NocturneState
     private let notificationManager: NotificationManager
     private var timer: Timer?
     private var wasSchedulePaused = false
@@ -9,7 +9,7 @@ final class ScheduleManager {
     var onShouldPause: (() -> Void)?
     var onShouldResume: (() -> Void)?
 
-    init(state: OnDutyState, notificationManager: NotificationManager) {
+    init(state: NocturneState, notificationManager: NotificationManager) {
         self.state = state
         self.notificationManager = notificationManager
     }
@@ -42,8 +42,8 @@ final class ScheduleManager {
             // Entering off-hours
             if state.isManualOverride {
                 notificationManager.sendOverridePrompt(
-                    title: "On Duty",
-                    body: "Outside scheduled hours. Keep On Duty active?"
+                    title: "Nocturne",
+                    body: "Outside scheduled hours. Keep Nocturne active?"
                 )
             } else {
                 wasSchedulePaused = true

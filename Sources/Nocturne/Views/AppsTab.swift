@@ -3,12 +3,12 @@ import AppKit
 import UniformTypeIdentifiers
 
 struct AppsTab: View {
-    @ObservedObject var state: OnDutyState
+    @ObservedObject var state: NocturneState
 
     var body: some View {
         Form {
             Section {
-                Text("Auto-activate On Duty when any of these apps are running.")
+                Text("Auto-activate Nocturne when any of these apps are running.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

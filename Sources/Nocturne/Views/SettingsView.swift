@@ -9,7 +9,7 @@ enum SettingsTab: String, CaseIterable {
 }
 
 struct SettingsView: View {
-    @ObservedObject var state: OnDutyState
+    @ObservedObject var state: NocturneState
     var onHotkeyChanged: (() -> Void)?
     @State private var selectedTab: SettingsTab = .general
 
