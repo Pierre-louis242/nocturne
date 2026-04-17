@@ -23,9 +23,12 @@ final class CountdownView: NSView {
         ])
 
         updateLabel()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             self?.updateLabel()
         }
+        // .common includes event tracking mode, so the timer fires while the menu is open
+        RunLoop.current.add(t, forMode: .common)
+        timer = t
     }
 
     required init?(coder: NSCoder) {
