@@ -112,11 +112,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateIcon() {
-        let symbolName = state.isActive ? "cup.and.saucer.fill" : "cup.and.saucer"
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Nocturne")
-            image?.isTemplate = true
-            button.image = image
+            button.image = MenuBarIcon.moon(filled: state.isActive)
         }
     }
 
