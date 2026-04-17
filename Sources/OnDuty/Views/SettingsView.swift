@@ -1,25 +1,46 @@
 import SwiftUI
 
+enum SettingsTab: String, CaseIterable {
+    case general = "General"
+    case battery = "Battery"
+    case schedule = "Schedule"
+    case apps = "Apps"
+    case hotkey = "Hotkey"
+}
+
 struct SettingsView: View {
     @ObservedObject var state: OnDutyState
     var onHotkeyChanged: (() -> Void)?
+    @State private var selectedTab: SettingsTab = .general
 
     var body: some View {
-        TabView {
-            GeneralTab(state: state)
-                .tabItem { Label("General", systemImage: "gearshape") }
+        VStack(spacing: 0) {
+            // Tab picker
+            Picker("", selection: $selectedTab) {
+                ForEach(SettingsTab.allCases, id: \.self) { tab in
+                    Text(tab.rawValue).tag(tab)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
 
-            BatteryTab(state: state)
-                .tabItem { Label("Battery", systemImage: "battery.75percent") }
-
-            ScheduleTab(state: state)
-                .tabItem { Label("Schedule", systemImage: "clock") }
-
-            AppsTab(state: state)
-                .tabItem { Label("Apps", systemImage: "app.badge") }
-
-            HotkeyTab(state: state, onHotkeyChanged: onHotkeyChanged)
-                .tabItem { Label("Hotkey", systemImage: "keyboard") }
+            // Tab content
+            Group {
+                switch selectedTab {
+                case .general:
+                    GeneralTab(state: state)
+                case .battery:
+                    BatteryTab(state: state)
+                case .schedule:
+                    ScheduleTab(state: state)
+                case .apps:
+                    AppsTab(state: state)
+                case .hotkey:
+                    HotkeyTab(state: state, onHotkeyChanged: onHotkeyChanged)
+                }
+            }
         }
         .frame(width: 420, height: 340)
     }

@@ -249,19 +249,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let hostingController = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: hostingController)
             window.title = "On Duty Settings"
-            window.styleMask = [.titled, .closable, .fullSizeContentView]
-            window.titlebarAppearsTransparent = true
-            window.titlebarSeparatorStyle = .none
-            window.titleVisibility = .visible
+            window.styleMask = [.titled, .closable]
             window.setContentSize(NSSize(width: 420, height: 340))
             window.center()
             settingsWindow = window
         }
-        // Delay activation so the menu fully dismisses first
-        DispatchQueue.main.async {
-            NSApp.activate(ignoringOtherApps: true)
-            self.settingsWindow?.makeKeyAndOrderFront(nil)
-        }
+        // For menu bar apps: bring window to front reliably
+        NSApp.setActivationPolicy(.accessory)
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     @objc private func quit() {
