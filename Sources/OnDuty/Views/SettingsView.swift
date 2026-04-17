@@ -21,6 +21,6 @@ struct SettingsView: View {
             HotkeyTab(state: state, onHotkeyChanged: onHotkeyChanged)
                 .tabItem { Label("Hotkey", systemImage: "keyboard") }
         }
-        .frame(width: 420, height: 380)
+        .frame(width: 420, height: 340)
     }
 }

@@ -219,14 +219,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let versionItem = NSMenuItem(title: "On Duty v2.0.0", action: nil, keyEquivalent: "")
         versionItem.isEnabled = false
+        versionItem.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: "Version")
         menu.addItem(versionItem)
 
         let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
+        settingsItem.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: "Settings")
         menu.addItem(settingsItem)
 
         let quitItem = NSMenuItem(title: "Quit On Duty", action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
+        quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: "Quit")
         menu.addItem(quitItem)
 
         statusItem.menu = menu
@@ -246,8 +249,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let hostingController = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: hostingController)
             window.title = "On Duty Settings"
-            window.styleMask = [.titled, .closable]
-            window.setContentSize(NSSize(width: 420, height: 380))
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .visible
+            window.setContentSize(NSSize(width: 420, height: 340))
             window.center()
             settingsWindow = window
         }
