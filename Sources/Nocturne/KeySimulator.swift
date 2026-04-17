@@ -5,13 +5,8 @@ final class KeySimulator {
     /// F15 virtual key code
     private static let f15KeyCode: UInt16 = 0x71
 
-    /// Prompt for Accessibility permission only on first launch ever.
-    /// Subsequent launches skip the prompt — the user already knows.
-    static func promptAccessibilityIfFirstLaunch() {
-        let key = "hasPromptedAccessibility"
-        guard !UserDefaults.standard.bool(forKey: key) else { return }
-        UserDefaults.standard.set(true, forKey: key)
-
+    /// Prompt for Accessibility permission if not already granted.
+    static func requestAccessibilityPermission() {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
         AXIsProcessTrustedWithOptions(options)
     }

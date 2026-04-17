@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
-        KeySimulator.promptAccessibilityIfFirstLaunch()
+        KeySimulator.requestAccessibilityPermission()
         setupManagers()
         observeIntervalChanges()
         activate(manual: false)
