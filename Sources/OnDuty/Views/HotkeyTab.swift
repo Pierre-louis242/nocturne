@@ -65,8 +65,7 @@ struct HotkeyTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding(.top, 8)
-    }
+            }
 
     private var hotkeyDisplayString: String {
         guard let keyCode = state.hotkeyKeyCode else { return "Click to record" }

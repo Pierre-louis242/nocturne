@@ -61,8 +61,7 @@ struct ScheduleTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding(.top, 8)
-    }
+            }
 
     private func toggleWeekday(_ day: Int) {
         if let idx = state.scheduleWeekdays.firstIndex(of: day) {

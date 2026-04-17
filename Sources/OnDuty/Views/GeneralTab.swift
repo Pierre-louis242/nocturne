@@ -58,14 +58,8 @@ struct GeneralTab: View {
                 .onReceive(refreshTimer) { self.now = $0 }
             }
 
-            Section {
-                Text("On Duty v2.0.0")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
         }
         .formStyle(.grouped)
-        .padding(.top, 8)
     }
 
     private var currentSessionDuration: TimeInterval {

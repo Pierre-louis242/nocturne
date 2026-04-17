@@ -31,7 +31,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
-        KeySimulator.requestAccessibilityPermission()
+        // Only prompt for accessibility when running as a bundled .app
+        if Bundle.main.bundleIdentifier != nil {
+            KeySimulator.requestAccessibilityPermission()
+        }
         setupManagers()
         observeIntervalChanges()
         activate(manual: false)
@@ -206,13 +209,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        if !KeySimulator.hasAccessibilityPermission {
+        if Bundle.main.bundleIdentifier != nil && !KeySimulator.hasAccessibilityPermission {
             let permItem = NSMenuItem(title: "Accessibility permission required", action: nil, keyEquivalent: "")
             permItem.isEnabled = false
             menu.addItem(permItem)
         }
 
         menu.addItem(.separator())
+
+        let versionItem = NSMenuItem(title: "On Duty v2.0.0", action: nil, keyEquivalent: "")
+        versionItem.isEnabled = false
+        menu.addItem(versionItem)
 
         let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
@@ -240,7 +247,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let window = NSWindow(contentViewController: hostingController)
             window.title = "On Duty Settings"
             window.styleMask = [.titled, .closable]
-            window.setContentSize(NSSize(width: 420, height: 320))
+            window.setContentSize(NSSize(width: 420, height: 380))
             window.center()
             settingsWindow = window
         }

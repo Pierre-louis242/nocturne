@@ -37,6 +37,5 @@ struct BatteryTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding(.top, 8)
-    }
+            }
 }

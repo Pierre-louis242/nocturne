@@ -46,8 +46,7 @@ struct AppsTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding(.top, 8)
-    }
+            }
 
     private func pickApp() {
         let panel = NSOpenPanel()
