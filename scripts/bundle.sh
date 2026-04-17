@@ -24,6 +24,11 @@ cp "$BUILD_DIR/$EXECUTABLE" "$OUTPUT_DIR/$BUNDLE_NAME/Contents/MacOS/$EXECUTABLE
 # Copy Info.plist
 cp "$PROJECT_DIR/Resources/Info.plist" "$OUTPUT_DIR/$BUNDLE_NAME/Contents/"
 
+# Copy app icon
+if [ -f "$PROJECT_DIR/Resources/Nocturne.icns" ]; then
+    cp "$PROJECT_DIR/Resources/Nocturne.icns" "$OUTPUT_DIR/$BUNDLE_NAME/Contents/Resources/"
+fi
+
 # Create PkgInfo
 echo -n "APPL????" > "$OUTPUT_DIR/$BUNDLE_NAME/Contents/PkgInfo"
 

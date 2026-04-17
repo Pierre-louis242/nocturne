@@ -19,6 +19,8 @@
     <string>Nocturne</string>
     <key>LSUIElement</key>
     <true/>
+    <key>CFBundleIconFile</key>
+    <string>Nocturne</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>
