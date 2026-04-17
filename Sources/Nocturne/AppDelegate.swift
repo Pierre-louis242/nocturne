@@ -31,10 +31,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
-        // Only prompt for accessibility when running as a bundled .app
-        if Bundle.main.bundleIdentifier != nil {
-            KeySimulator.requestAccessibilityPermission()
-        }
         setupManagers()
         observeIntervalChanges()
         activate(manual: false)
@@ -208,8 +204,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        if Bundle.main.bundleIdentifier != nil && !KeySimulator.hasAccessibilityPermission {
-            let permItem = NSMenuItem(title: "Accessibility permission required", action: nil, keyEquivalent: "")
+        if !KeySimulator.hasAccessibilityPermission {
+            let permItem = NSMenuItem(title: "⚠ Enable in System Settings > Accessibility", action: nil, keyEquivalent: "")
             permItem.isEnabled = false
             menu.addItem(permItem)
         }
