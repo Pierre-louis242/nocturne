@@ -25,8 +25,7 @@ struct GeneralTab: View {
                             get: { Double(state.pingInterval) },
                             set: { state.pingInterval = Int($0) }
                         ),
-                        in: 10...120,
-                        step: 1
+                        in: 10...120
                     )
                     Text("\(state.pingInterval)s")
                         .monospacedDigit()

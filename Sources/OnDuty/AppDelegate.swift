@@ -201,10 +201,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(pingItem)
 
             if state.isActive {
-                let elapsed = Date().timeIntervalSince(lastPing)
-                let remaining = max(0, Int(Double(state.pingInterval) - elapsed))
-                let nextItem = NSMenuItem(title: "Next ping in: \(remaining)s", action: nil, keyEquivalent: "")
-                nextItem.isEnabled = false
+                let nextItem = NSMenuItem()
+                let countdownView = CountdownView(
+                    lastPing: lastPing,
+                    interval: state.pingInterval
+                )
+                nextItem.view = countdownView
                 menu.addItem(nextItem)
             }
         }
