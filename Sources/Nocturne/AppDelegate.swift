@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
+        KeySimulator.promptAccessibilityIfFirstLaunch()
         setupManagers()
         observeIntervalChanges()
         activate(manual: false)
@@ -202,12 +203,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 nextItem.view = countdownView
                 menu.addItem(nextItem)
             }
-        }
-
-        if !KeySimulator.hasAccessibilityPermission {
-            let permItem = NSMenuItem(title: "⚠ Enable in System Settings > Accessibility", action: nil, keyEquivalent: "")
-            permItem.isEnabled = false
-            menu.addItem(permItem)
         }
 
         menu.addItem(.separator())

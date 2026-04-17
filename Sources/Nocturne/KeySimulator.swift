@@ -5,25 +5,20 @@ final class KeySimulator {
     /// F15 virtual key code
     private static let f15KeyCode: UInt16 = 0x71
 
-    /// Check if the app has Accessibility permission
-    static var hasAccessibilityPermission: Bool {
-        AXIsProcessTrusted()
-    }
+    /// Prompt for Accessibility permission only on first launch ever.
+    /// Subsequent launches skip the prompt — the user already knows.
+    static func promptAccessibilityIfFirstLaunch() {
+        let key = "hasPromptedAccessibility"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
 
-    /// Prompt the user for Accessibility permission if not already granted.
-    /// Returns true if already granted.
-    @discardableResult
-    static func requestAccessibilityPermission() -> Bool {
-        guard !AXIsProcessTrusted() else { return true }
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
-        return AXIsProcessTrustedWithOptions(options)
+        AXIsProcessTrustedWithOptions(options)
     }
 
     /// Simulate an F15 key press (key-down + key-up).
-    /// Does nothing if Accessibility permission is not granted.
+    /// Silently does nothing if the event can't be created (no permission).
     static func simulateF15() {
-        guard hasAccessibilityPermission else { return }
-
         let keyDown = CGEvent(keyboardEventSource: nil, virtualKey: f15KeyCode, keyDown: true)
         let keyUp = CGEvent(keyboardEventSource: nil, virtualKey: f15KeyCode, keyDown: false)
 
