@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "OnDuty",
+    name: "Nocturne",
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(
-            name: "OnDuty",
-            path: "Sources/OnDuty"
+            name: "Nocturne",
+            path: "Sources/Nocturne"
         )
     ]
 )

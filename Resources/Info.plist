@@ -4,11 +4,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>On Duty</string>
+    <string>Nocturne</string>
     <key>CFBundleDisplayName</key>
-    <string>On Duty</string>
+    <string>Nocturne</string>
     <key>CFBundleIdentifier</key>
-    <string>com.onduty.app</string>
+    <string>com.nocturne.app</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>CFBundleShortVersionString</key>
@@ -16,9 +16,11 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
-    <string>OnDuty</string>
+    <string>Nocturne</string>
     <key>LSUIElement</key>
     <true/>
+    <key>CFBundleIconFile</key>
+    <string>Nocturne</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>
