@@ -15,22 +15,15 @@ struct ScheduleTab: View {
 
             if state.scheduleEnabled {
                 Section("Active Hours") {
-                    HStack {
-                        Text("Start")
-                        Spacer()
-                        TextField("", text: $state.scheduleStart)
-                            .frame(width: 60)
-                            .textFieldStyle(.roundedBorder)
-                            .multilineTextAlignment(.center)
-                    }
-                    HStack {
-                        Text("End")
-                        Spacer()
-                        TextField("", text: $state.scheduleEnd)
-                            .frame(width: 60)
-                            .textFieldStyle(.roundedBorder)
-                            .multilineTextAlignment(.center)
-                    }
+                    DatePicker("Start", selection: Binding(
+                        get: { Self.timeStringToDate(state.scheduleStart) },
+                        set: { state.scheduleStart = Self.dateToTimeString($0) }
+                    ), displayedComponents: .hourAndMinute)
+
+                    DatePicker("End", selection: Binding(
+                        get: { Self.timeStringToDate(state.scheduleEnd) },
+                        set: { state.scheduleEnd = Self.dateToTimeString($0) }
+                    ), displayedComponents: .hourAndMinute)
                 }
 
                 Section("Active Days") {
@@ -62,6 +55,20 @@ struct ScheduleTab: View {
         }
         .formStyle(.grouped)
             }
+
+    private static let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm"
+        return f
+    }()
+
+    private static func timeStringToDate(_ time: String) -> Date {
+        timeFormatter.date(from: time) ?? timeFormatter.date(from: "09:00")!
+    }
+
+    private static func dateToTimeString(_ date: Date) -> String {
+        timeFormatter.string(from: date)
+    }
 
     private func toggleWeekday(_ day: Int) {
         if let idx = state.scheduleWeekdays.firstIndex(of: day) {
