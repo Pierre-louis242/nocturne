@@ -23,6 +23,8 @@ final class SessionTracker {
         guard let start = state.sessionStart else { return }
         let elapsed = Date().timeIntervalSince(start)
         state.todayTotal += elapsed
+        state.dailyHistory[state.todayDate] = state.todayTotal
+        pruneOldEntries()
         state.sessionStart = nil
     }
 
@@ -39,8 +41,20 @@ final class SessionTracker {
     private func resetIfNewDay() {
         let today = Self.dateFormatter.string(from: Date())
         if state.todayDate != today {
+            // Save yesterday's final total to history before resetting
+            if !state.todayDate.isEmpty && state.todayTotal > 0 {
+                state.dailyHistory[state.todayDate] = state.todayTotal
+            }
             state.todayTotal = 0
             state.todayDate = today
+            pruneOldEntries()
         }
+    }
+
+    private func pruneOldEntries() {
+        let calendar = Calendar.current
+        let cutoff = calendar.date(byAdding: .day, value: -7, to: Date())!
+        let cutoffString = Self.dateFormatter.string(from: cutoff)
+        state.dailyHistory = state.dailyHistory.filter { $0.key >= cutoffString }
     }
 }

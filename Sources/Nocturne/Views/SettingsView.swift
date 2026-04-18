@@ -2,6 +2,7 @@ import SwiftUI
 
 enum SettingsTab: String, CaseIterable {
     case general = "General"
+    case stats = "Stats"
     case battery = "Battery"
     case schedule = "Schedule"
     case apps = "Apps"
@@ -31,6 +32,8 @@ struct SettingsView: View {
                 switch selectedTab {
                 case .general:
                     GeneralTab(state: state)
+                case .stats:
+                    StatsTab(state: state)
                 case .battery:
                     BatteryTab(state: state)
                 case .schedule:

@@ -63,6 +63,13 @@ final class NocturneState: ObservableObject {
     @Published var todayDate: String {
         didSet { UserDefaults.standard.set(todayDate, forKey: "todayDate") }
     }
+    @Published var dailyHistory: [String: Double] {
+        didSet {
+            if let data = try? JSONEncoder().encode(dailyHistory) {
+                UserDefaults.standard.set(data, forKey: "dailyHistory")
+            }
+        }
+    }
 
     // MARK: - Init
 
@@ -82,5 +89,11 @@ final class NocturneState: ObservableObject {
         self.hotkeyModifiers = defaults.object(forKey: "hotkeyModifiers") as? Int
         self.todayTotal = defaults.double(forKey: "todayTotal")
         self.todayDate = defaults.string(forKey: "todayDate") ?? ""
+        if let data = defaults.data(forKey: "dailyHistory"),
+           let history = try? JSONDecoder().decode([String: Double].self, from: data) {
+            self.dailyHistory = history
+        } else {
+            self.dailyHistory = [:]
+        }
     }
 }
