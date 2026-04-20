@@ -5,6 +5,11 @@ final class KeySimulator {
     /// F15 virtual key code
     private static let f15KeyCode: UInt16 = 0x71
 
+    /// Returns true if Accessibility permission is currently granted.
+    static var hasAccessibilityPermission: Bool {
+        AXIsProcessTrusted()
+    }
+
     /// Prompt for Accessibility permission if not already granted.
     static func requestAccessibilityPermission() {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary

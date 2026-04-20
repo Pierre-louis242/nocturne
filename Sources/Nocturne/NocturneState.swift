@@ -9,6 +9,7 @@ final class NocturneState: ObservableObject {
     @Published var lastPing: Date?
     @Published var sessionStart: Date?
     @Published var notifiedThisOverride = false
+    @Published var lastError: String?
 
     // MARK: - Persisted Settings
 
@@ -94,6 +95,17 @@ final class NocturneState: ObservableObject {
             self.dailyHistory = history
         } else {
             self.dailyHistory = [:]
+        }
+    }
+
+    // MARK: - Error Display
+
+    func showError(_ message: String) {
+        lastError = message
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            if self?.lastError == message {
+                self?.lastError = nil
+            }
         }
     }
 }

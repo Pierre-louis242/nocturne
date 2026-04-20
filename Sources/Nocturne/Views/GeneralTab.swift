@@ -12,6 +12,12 @@ struct GeneralTab: View {
                     .onChange(of: launchAtLogin) { newValue in
                         setLaunchAtLogin(newValue)
                     }
+
+                if let error = state.lastError {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
             }
 
             Section("Ping Interval") {
@@ -41,6 +47,7 @@ struct GeneralTab: View {
             }
         } catch {
             launchAtLogin = SMAppService.mainApp.status == .enabled
+            state.showError("Failed to update login item — try restarting the app")
         }
     }
 }

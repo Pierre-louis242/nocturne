@@ -61,7 +61,10 @@ final class HotkeyManager {
             eventsOfInterest: mask,
             callback: callback,
             userInfo: refcon
-        ) else { return }
+        ) else {
+            state.showError("Hotkey requires Accessibility permission — check System Settings")
+            return
+        }
 
         eventTap = tap
         runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
