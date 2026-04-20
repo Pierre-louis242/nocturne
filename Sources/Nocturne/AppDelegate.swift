@@ -207,7 +207,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let versionItem = NSMenuItem(title: "Nocturne v2.0.0", action: nil, keyEquivalent: "")
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let versionItem = NSMenuItem(title: "Nocturne v\(version)", action: nil, keyEquivalent: "")
         versionItem.isEnabled = false
         versionItem.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: "Version")
         menu.addItem(versionItem)

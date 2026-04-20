@@ -7,6 +7,8 @@ BUILD_DIR=".build/release"
 EXECUTABLE="Nocturne"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+# Read version from Info.plist
+VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PROJECT_DIR/Resources/Info.plist")
 OUTPUT_DIR="$PROJECT_DIR/build"
 
 echo "Building Nocturne in release mode (universal binary)..."

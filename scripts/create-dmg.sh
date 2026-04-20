@@ -1,9 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-VERSION="${1:-2.0.0}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PROJECT_DIR/Resources/Info.plist")
+VERSION="${1:-$PLIST_VERSION}"
 OUTPUT_DIR="$PROJECT_DIR/build"
 APP_NAME="Nocturne"
 DMG_NAME="$APP_NAME-v$VERSION.dmg"
