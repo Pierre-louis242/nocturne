@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -7,12 +7,14 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Nocturne",
-            path: "Sources/Nocturne"
+            path: "Sources/Nocturne",
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
             name: "NocturneTests",
             dependencies: ["Nocturne"],
-            path: "Tests/NocturneTests"
+            path: "Tests/NocturneTests",
+            swiftSettings: [.swiftLanguageMode(.v5)]
         )
     ]
 )
