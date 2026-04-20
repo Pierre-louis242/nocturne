@@ -42,6 +42,6 @@ final class CountdownView: NSView {
     private func updateLabel() {
         let elapsed = Date().timeIntervalSince(lastPing)
         let remaining = max(0, Int(Double(interval) - elapsed))
-        label.stringValue = "Next ping in: \(remaining)s"
+        label.stringValue = "\u{1F319} Next ping in \(remaining)s"
     }
 }

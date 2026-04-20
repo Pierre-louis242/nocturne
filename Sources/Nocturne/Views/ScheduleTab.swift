@@ -4,6 +4,7 @@ struct ScheduleTab: View {
     @ObservedObject var state: NocturneState
 
     private let dayLabels = ["S", "M", "T", "W", "T", "F", "S"]
+    private let dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     // Calendar weekday: 1=Sun, 2=Mon, ..., 7=Sat
     private let dayIndices = [1, 2, 3, 4, 5, 6, 7]
 
@@ -48,6 +49,8 @@ struct ScheduleTab: View {
                                     .clipShape(Circle())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel(dayNames[index - 1])
+                            .accessibilityValue(state.scheduleWeekdays.contains(index) ? "active" : "inactive")
                         }
                     }
                 }

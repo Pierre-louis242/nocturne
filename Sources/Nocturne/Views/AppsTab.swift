@@ -15,10 +15,15 @@ struct AppsTab: View {
 
             Section {
                 if state.watchedApps.isEmpty {
-                    Text("No apps added yet.")
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.vertical, 8)
+                    VStack(spacing: 4) {
+                        Text("No apps watched yet")
+                            .foregroundStyle(.secondary)
+                        Text("Add one to auto-activate Nocturne when it launches")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 8)
                 } else {
                     ForEach(state.watchedApps, id: \.self) { bundleID in
                         HStack {

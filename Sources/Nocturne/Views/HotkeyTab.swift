@@ -26,6 +26,7 @@ struct HotkeyTab: View {
                             .padding(.vertical, 6)
                             .background(Color.blue.opacity(0.1))
                             .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .accessibilityLabel("Recording keyboard shortcut, press a key combination")
                     } else {
                         Button {
                             isRecording = true
@@ -37,6 +38,8 @@ struct HotkeyTab: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Record keyboard shortcut")
+                        .accessibilityValue(state.hotkeyKeyCode != nil ? hotkeyDisplayString : "No shortcut set")
                     }
                 }
                 .background(
