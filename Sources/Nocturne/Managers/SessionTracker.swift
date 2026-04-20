@@ -51,10 +51,19 @@ final class SessionTracker {
         }
     }
 
-    private func pruneOldEntries() {
+    /// Remove entries older than `keepDays` from the given history dictionary.
+    static func pruneHistory(
+        _ history: [String: Double],
+        keepDays: Int,
+        from date: Date = Date()
+    ) -> [String: Double] {
         let calendar = Calendar.current
-        let cutoff = calendar.date(byAdding: .day, value: -7, to: Date())!
-        let cutoffString = Self.dateFormatter.string(from: cutoff)
-        state.dailyHistory = state.dailyHistory.filter { $0.key >= cutoffString }
+        let cutoff = calendar.date(byAdding: .day, value: -keepDays, to: date)!
+        let cutoffString = dateFormatter.string(from: cutoff)
+        return history.filter { $0.key >= cutoffString }
+    }
+
+    private func pruneOldEntries() {
+        state.dailyHistory = Self.pruneHistory(state.dailyHistory, keepDays: 14)
     }
 }

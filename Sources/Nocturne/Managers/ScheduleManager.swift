@@ -56,34 +56,49 @@ final class ScheduleManager {
         }
     }
 
-    private func isCurrentTimeInSchedule() -> Bool {
-        let calendar = Calendar.current
-        let now = Date()
+    /// Parse "HH:mm" string into total minutes since midnight. Returns nil for invalid input.
+    static func parseTime(_ time: String) -> Int? {
+        let parts = time.split(separator: ":")
+        guard parts.count == 2,
+              let hour = Int(parts[0]),
+              let minute = Int(parts[1]),
+              (0...23).contains(hour),
+              (0...59).contains(minute) else { return nil }
+        return hour * 60 + minute
+    }
 
-        // Check weekday
-        let weekday = calendar.component(.weekday, from: now)
-        guard state.scheduleWeekdays.contains(weekday) else { return false }
-
-        // Parse start/end times
-        guard let startMinutes = parseTime(state.scheduleStart),
-              let endMinutes = parseTime(state.scheduleEnd) else { return true }
-
-        let nowComponents = calendar.dateComponents([.hour, .minute], from: now)
-        let nowMinutes = (nowComponents.hour ?? 0) * 60 + (nowComponents.minute ?? 0)
+    /// Check if a given time (in minutes since midnight) on a given weekday falls within the schedule.
+    static func isInSchedule(
+        nowMinutes: Int,
+        weekday: Int,
+        scheduleStart: String,
+        scheduleEnd: String,
+        scheduleWeekdays: [Int]
+    ) -> Bool {
+        guard scheduleWeekdays.contains(weekday) else { return false }
+        guard let startMinutes = parseTime(scheduleStart),
+              let endMinutes = parseTime(scheduleEnd) else { return true }
 
         if startMinutes <= endMinutes {
             return nowMinutes >= startMinutes && nowMinutes < endMinutes
         } else {
-            // Overnight range (e.g., 22:00 - 06:00)
             return nowMinutes >= startMinutes || nowMinutes < endMinutes
         }
     }
 
-    private func parseTime(_ time: String) -> Int? {
-        let parts = time.split(separator: ":")
-        guard parts.count == 2,
-              let hour = Int(parts[0]),
-              let minute = Int(parts[1]) else { return nil }
-        return hour * 60 + minute
+    private func isCurrentTimeInSchedule() -> Bool {
+        let calendar = Calendar.current
+        let now = Date()
+        let weekday = calendar.component(.weekday, from: now)
+        let nowComponents = calendar.dateComponents([.hour, .minute], from: now)
+        let nowMinutes = (nowComponents.hour ?? 0) * 60 + (nowComponents.minute ?? 0)
+
+        return Self.isInSchedule(
+            nowMinutes: nowMinutes,
+            weekday: weekday,
+            scheduleStart: state.scheduleStart,
+            scheduleEnd: state.scheduleEnd,
+            scheduleWeekdays: state.scheduleWeekdays
+        )
     }
 }

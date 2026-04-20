@@ -26,6 +26,24 @@ final class BatteryMonitor {
         timer = nil
     }
 
+    /// Determine whether Nocturne should pause based on battery state and settings.
+    /// Returns the reason string if should pause, nil otherwise.
+    static func shouldPause(
+        pauseOnBattery: Bool,
+        pauseBelowPercent: Bool,
+        batteryThreshold: Int,
+        isOnBattery: Bool,
+        currentCapacity: Int
+    ) -> String? {
+        if pauseOnBattery && isOnBattery {
+            return "Running on battery power"
+        }
+        if pauseBelowPercent && currentCapacity <= batteryThreshold {
+            return "Battery at \(currentCapacity)%"
+        }
+        return nil
+    }
+
     func check() {
         guard state.pauseOnBattery || state.pauseBelowPercent else { return }
 
@@ -40,20 +58,13 @@ final class BatteryMonitor {
         let isOnBattery = (info[kIOPSPowerSourceStateKey] as? String) == kIOPSBatteryPowerValue
         let currentCapacity = info[kIOPSCurrentCapacityKey] as? Int ?? 100
 
-        var shouldPause = false
-        var reason = ""
-
-        if state.pauseOnBattery && isOnBattery {
-            shouldPause = true
-            reason = "Running on battery power"
-        }
-
-        if state.pauseBelowPercent && currentCapacity <= state.batteryThreshold {
-            shouldPause = true
-            reason = "Battery at \(currentCapacity)%"
-        }
-
-        guard shouldPause else { return }
+        guard let reason = Self.shouldPause(
+            pauseOnBattery: state.pauseOnBattery,
+            pauseBelowPercent: state.pauseBelowPercent,
+            batteryThreshold: state.batteryThreshold,
+            isOnBattery: isOnBattery,
+            currentCapacity: currentCapacity
+        ) else { return }
 
         if state.isManualOverride {
             notificationManager.sendOverridePrompt(
