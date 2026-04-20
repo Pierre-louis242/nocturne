@@ -5,7 +5,7 @@
 **A macOS menu bar app that keeps your Mac awake.**
 
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
-[![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)](https://swift.org)
+[![Swift 6.0](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)](https://swift.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Latest Release](https://img.shields.io/github/v/release/Pierre-louis242/nocturne)](https://github.com/Pierre-louis242/nocturne/releases)
 
@@ -40,7 +40,7 @@ Download the latest `.dmg` from [GitHub Releases](https://github.com/Pierre-loui
 
 ### Build from Source
 
-Requires Xcode or Swift toolchain (5.9+).
+Requires Xcode or Swift toolchain (6.0+).
 
 ```bash
 git clone https://github.com/Pierre-louis242/nocturne.git

@@ -18,6 +18,12 @@ struct StatsTab: View {
         return f
     }()
 
+    private static let fullDayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "EEEE"
+        return f
+    }()
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             headerSection
@@ -196,10 +202,13 @@ struct StatsTab: View {
     }
 
     private var weeklyChange: Int? {
-        let thisWeek = last7Days().map(\.value).reduce(0, +)
-        let lastWeek = previousWeekTotal()
-        guard lastWeek > 0 else { return nil }
-        let change = ((thisWeek - lastWeek) / lastWeek) * 100
+        let thisWeekAvg = currentWeekAverage
+        let lastWeekDays = previousWeekDays()
+        let lastWeekActiveDays = lastWeekDays.filter { $0 > 0 }.count
+        guard lastWeekActiveDays > 0 else { return nil }
+        let lastWeekAvg = lastWeekDays.reduce(0, +) / Double(lastWeekActiveDays)
+        guard lastWeekAvg > 0 else { return nil }
+        let change = ((thisWeekAvg - lastWeekAvg) / lastWeekAvg) * 100
         return Int(change)
     }
 
@@ -215,8 +224,6 @@ struct StatsTab: View {
         let calendar = Calendar.current
         let today = Date()
         let todayString = Self.dateFormatter.string(from: today)
-        let fullDayFormatter = DateFormatter()
-        fullDayFormatter.dateFormat = "EEEE"
 
         return (0..<7).reversed().map { offset in
             let date = calendar.date(byAdding: .day, value: -offset, to: today)!
@@ -231,20 +238,20 @@ struct StatsTab: View {
             return DayEntry(
                 date: dateString,
                 label: Self.dayLetterFormatter.string(from: date),
-                fullName: fullDayFormatter.string(from: date),
+                fullName: Self.fullDayFormatter.string(from: date),
                 value: value,
                 isToday: isToday
             )
         }
     }
 
-    private func previousWeekTotal() -> Double {
+    private func previousWeekDays() -> [Double] {
         let calendar = Calendar.current
         let today = Date()
-        return (7..<14).reduce(0.0) { total, offset in
+        return (7..<14).map { offset in
             let date = calendar.date(byAdding: .day, value: -offset, to: today)!
             let dateString = Self.dateFormatter.string(from: date)
-            return total + (state.dailyHistory[dateString] ?? 0)
+            return state.dailyHistory[dateString] ?? 0
         }
     }
 
