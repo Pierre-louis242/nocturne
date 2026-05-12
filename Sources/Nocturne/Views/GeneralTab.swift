@@ -20,19 +20,22 @@ struct GeneralTab: View {
                 }
             }
 
-            Section("Ping Interval") {
+            Section("Idle Threshold") {
                 HStack {
                     Slider(
                         value: Binding(
-                            get: { Double(state.pingInterval) },
-                            set: { state.pingInterval = Int($0) }
+                            get: { Double(state.idleThreshold) },
+                            set: { state.idleThreshold = Int($0) }
                         ),
                         in: 10...120
                     )
-                    Text("\(state.pingInterval)s")
+                    Text("\(state.idleThreshold)s")
                         .monospacedDigit()
                         .frame(width: 40, alignment: .trailing)
                 }
+                Text("Nudge the system only after this many seconds of inactivity. While you're actively using the Mac, Nocturne stays silent.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

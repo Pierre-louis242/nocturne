@@ -20,11 +20,11 @@
 
 ---
 
-Nocturne lives in your menu bar and simulates F15 key presses at a configurable interval, preventing your Mac from going idle or sleeping. It's lightweight, has zero dependencies, and runs as a universal binary on both Intel and Apple Silicon Macs.
+Nocturne sits in your menu bar and keeps your Mac looking active to apps like Teams. It watches your input idle time and only nudges the system — via a silent mouse-move event at the current cursor position — once you've been inactive past a configurable threshold. While you're actively using the Mac, it stays completely out of the way. Lightweight, zero dependencies, universal binary for Intel and Apple Silicon.
 
 ## Features
 
-- **Keep-awake** — Simulates F15 key presses to prevent idle/sleep
+- **Idle-aware keep-awake** — Only nudges the system after you've been idle past a configurable threshold; silent while you're actually using the Mac
 - **Battery awareness** — Auto-pause on battery power or below a threshold
 - **Schedule** — Set active hours and days of the week
 - **App watcher** — Auto-activate when specific apps are running
@@ -64,7 +64,7 @@ open build/Nocturne.app
 
 ### Accessibility Permission
 
-Nocturne requires **Accessibility permission** to simulate key presses. On first launch, macOS will prompt you to grant it:
+Nocturne requires **Accessibility permission** to read input idle time and post the nudge event. On first launch, macOS will prompt you to grant it:
 
 > System Settings → Privacy & Security → Accessibility → Enable **Nocturne**
 
@@ -72,7 +72,7 @@ Nocturne requires **Accessibility permission** to simulate key presses. On first
 
 | Tab | Description |
 |-----|-------------|
-| **General** | Launch at login, ping interval (10–120 seconds) |
+| **General** | Launch at login, idle threshold (10–120 seconds) |
 | **Stats** | Current session, today's total, 7-day usage chart |
 | **Battery** | Pause on battery power, pause below threshold (5–50%) |
 | **Schedule** | Set active hours and days of the week |

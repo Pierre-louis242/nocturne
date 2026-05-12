@@ -6,7 +6,7 @@ import Foundation
 struct NocturneStateTests {
     @Test("default values are correct")
     func defaults() {
-        let keys = ["pingInterval", "pauseOnBattery", "pauseBelowPercent",
+        let keys = ["idleThreshold", "pauseOnBattery", "pauseBelowPercent",
                      "batteryThreshold", "scheduleEnabled", "scheduleStart",
                      "scheduleEnd", "scheduleWeekdays", "watchedApps",
                      "hotkeyKeyCode", "hotkeyModifiers", "todayTotal",
@@ -14,7 +14,7 @@ struct NocturneStateTests {
         keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
 
         let state = NocturneState()
-        #expect(state.pingInterval == 59)
+        #expect(state.idleThreshold == 30)
         #expect(state.pauseOnBattery == false)
         #expect(state.batteryThreshold == 20)
         #expect(state.scheduleStart == "09:00")
@@ -22,6 +22,17 @@ struct NocturneStateTests {
         #expect(state.scheduleWeekdays == [2, 3, 4, 5, 6])
         #expect(state.watchedApps.isEmpty)
         #expect(state.hotkeyKeyCode == nil)
+    }
+
+    @Test("idleThreshold persists across instances")
+    func idleThresholdPersistence() {
+        UserDefaults.standard.removeObject(forKey: "idleThreshold")
+
+        let first = NocturneState()
+        first.idleThreshold = 45
+
+        let second = NocturneState()
+        #expect(second.idleThreshold == 45)
     }
 
     @Test("dailyHistory JSON round-trips correctly")

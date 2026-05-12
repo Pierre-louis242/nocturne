@@ -6,15 +6,15 @@ final class NocturneState: ObservableObject {
 
     @Published var isActive = false
     @Published var isManualOverride = false
-    @Published var lastPing: Date?
+    @Published var lastNudge: Date?
     @Published var sessionStart: Date?
     @Published var notifiedThisOverride = false
     @Published var lastError: String?
 
     // MARK: - Persisted Settings
 
-    @Published var pingInterval: Int {
-        didSet { UserDefaults.standard.set(pingInterval, forKey: "pingInterval") }
+    @Published var idleThreshold: Int {
+        didSet { UserDefaults.standard.set(idleThreshold, forKey: "idleThreshold") }
     }
     @Published var pauseOnBattery: Bool {
         didSet { UserDefaults.standard.set(pauseOnBattery, forKey: "pauseOnBattery") }
@@ -77,7 +77,7 @@ final class NocturneState: ObservableObject {
     init() {
         let defaults = UserDefaults.standard
 
-        self.pingInterval = defaults.object(forKey: "pingInterval") as? Int ?? 59
+        self.idleThreshold = defaults.object(forKey: "idleThreshold") as? Int ?? 30
         self.pauseOnBattery = defaults.bool(forKey: "pauseOnBattery")
         self.pauseBelowPercent = defaults.bool(forKey: "pauseBelowPercent")
         self.batteryThreshold = defaults.object(forKey: "batteryThreshold") as? Int ?? 20

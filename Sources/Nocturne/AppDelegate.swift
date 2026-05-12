@@ -1,5 +1,4 @@
 import AppKit
-import Combine
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -17,9 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotkeyManager: HotkeyManager!
     private var notificationManager: NotificationManager!
 
-    // Ping timer
+    // Tick timer — fixed internal cadence; idle gating decides when to nudge
     private var timer: Timer?
-    private var intervalCancellable: AnyCancellable?
+
+    /// How often we wake up to check input idle time. Hardcoded; not user-facing.
+    private static let tickInterval: TimeInterval = 5
 
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -31,9 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
-        KeySimulator.requestAccessibilityPermission()
+        InputSimulator.requestAccessibilityPermission()
         setupManagers()
-        observeIntervalChanges()
         activate(manual: false)
     }
 
@@ -85,15 +85,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.toggle()
         }
         hotkeyManager.start()
-    }
-
-    private func observeIntervalChanges() {
-        intervalCancellable = state.$pingInterval
-            .dropFirst()
-            .sink { [weak self] _ in
-                guard let self, self.state.isActive else { return }
-                self.startTimer()
-            }
     }
 
     // MARK: - Status Item
@@ -161,16 +152,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func startTimer() {
         stopTimer()
-        ping()
-        timer = Timer.scheduledTimer(withTimeInterval: TimeInterval(state.pingInterval), repeats: true) { [weak self] _ in
-            self?.ping()
+        tick()
+        timer = Timer.scheduledTimer(withTimeInterval: Self.tickInterval, repeats: true) { [weak self] _ in
+            self?.tick()
         }
     }
 
-    private func ping() {
-        KeySimulator.simulateF15()
-        state.lastPing = Date()
+    /// Wake up, check idle time, and nudge only if the user has been inactive
+    /// for at least `state.idleThreshold` seconds. Otherwise no-op — the user is
+    /// already keeping the system alive, so Teams sees them as active naturally.
+    private func tick() {
         sessionTracker.checkMidnightRollover()
+        if InputSimulator.secondsSinceLastInput() >= TimeInterval(state.idleThreshold) {
+            InputSimulator.nudge()
+            state.lastNudge = Date()
+        }
     }
 
     private func stopTimer() {
@@ -188,21 +184,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMenuItem.isEnabled = false
         menu.addItem(statusMenuItem)
 
-        if let lastPing = state.lastPing {
-            let timeStr = Self.timeFormatter.string(from: lastPing)
-            let pingItem = NSMenuItem(title: "Last ping: \(timeStr)", action: nil, keyEquivalent: "")
-            pingItem.isEnabled = false
-            menu.addItem(pingItem)
+        if let lastNudge = state.lastNudge {
+            let timeStr = Self.timeFormatter.string(from: lastNudge)
+            let nudgeItem = NSMenuItem(title: "Last nudge: \(timeStr)", action: nil, keyEquivalent: "")
+            nudgeItem.isEnabled = false
+            menu.addItem(nudgeItem)
+        }
 
-            if state.isActive {
-                let nextItem = NSMenuItem()
-                let countdownView = CountdownView(
-                    lastPing: lastPing,
-                    interval: state.pingInterval
-                )
-                nextItem.view = countdownView
-                menu.addItem(nextItem)
-            }
+        if state.isActive {
+            let idleItem = NSMenuItem()
+            idleItem.view = CountdownView(idleThreshold: state.idleThreshold)
+            menu.addItem(idleItem)
         }
 
         menu.addItem(.separator())
