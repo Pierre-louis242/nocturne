@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 final class HotkeyManager {
     private let state: NocturneState
@@ -14,7 +15,10 @@ final class HotkeyManager {
     func start() {
         stop()
 
-        guard state.hotkeyKeyCode != nil else { return }
+        guard state.hotkeyKeyCode != nil else {
+            state.hotkeyIsListening = false
+            return
+        }
 
         let mask: CGEventMask = (1 << CGEventType.keyDown.rawValue)
 
@@ -44,6 +48,7 @@ final class HotkeyManager {
 
             if keyCode == expectedKeyCode && currentRelevant == expectedRelevant {
                 DispatchQueue.main.async {
+                    manager.state.hotkeyLastTriggered = Date()
                     manager.onToggle?()
                 }
                 return nil // consume the event
@@ -62,6 +67,7 @@ final class HotkeyManager {
             callback: callback,
             userInfo: refcon
         ) else {
+            state.hotkeyIsListening = false
             state.showError("Hotkey requires Accessibility permission — check System Settings")
             return
         }
@@ -72,6 +78,7 @@ final class HotkeyManager {
         if let source = runLoopSource {
             CFRunLoopAddSource(CFRunLoopGetCurrent(), source, .commonModes)
             CGEvent.tapEnable(tap: tap, enable: true)
+            state.hotkeyIsListening = true
         }
     }
 
@@ -84,6 +91,7 @@ final class HotkeyManager {
             eventTap = nil
             runLoopSource = nil
         }
+        state.hotkeyIsListening = false
     }
 
     func restart() {

@@ -10,6 +10,8 @@ final class NocturneState: ObservableObject {
     @Published var sessionStart: Date?
     @Published var notifiedThisOverride = false
     @Published var lastError: String?
+    @Published var hotkeyIsListening = false
+    @Published var hotkeyLastTriggered: Date?
 
     // MARK: - Persisted Settings
 

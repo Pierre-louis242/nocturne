@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // Tick timer — fixed internal cadence; idle gating decides when to nudge
     private var timer: Timer?
+    private var didBecomeActiveObserver: NSObjectProtocol?
 
     /// How often we wake up to check input idle time. Hardcoded; not user-facing.
     private static let tickInterval: TimeInterval = 5
@@ -34,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupStatusItem()
         InputSimulator.requestAccessibilityPermission()
         setupManagers()
+        observeAppActivation()
         activate(manual: false)
     }
 
@@ -43,6 +45,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         scheduleManager.stop()
         appWatcher.stop()
         hotkeyManager.stop()
+        if let observer = didBecomeActiveObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+    }
+
+    /// When the user returns to Nocturne — typically after granting Accessibility
+    /// permission in System Settings — try to install the hotkey tap again if it
+    /// failed previously. No-op when the tap is already active.
+    private func observeAppActivation() {
+        didBecomeActiveObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            if self.state.hotkeyKeyCode != nil && !self.state.hotkeyIsListening {
+                self.hotkeyManager.restart()
+            }
+        }
     }
 
     // MARK: - Manager Setup

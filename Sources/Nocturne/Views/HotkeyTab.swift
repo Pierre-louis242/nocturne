@@ -1,10 +1,24 @@
 import SwiftUI
+import AppKit
 import Carbon.HIToolbox
+
+private enum HotkeyStatus {
+    case listening
+    case notConfigured
+    case needsAccessibility
+}
 
 struct HotkeyTab: View {
     @ObservedObject var state: NocturneState
     @State private var isRecording = false
+    @State private var liveModifiers: NSEvent.ModifierFlags = []
     var onHotkeyChanged: (() -> Void)?
+
+    private static let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss"
+        return f
+    }()
 
     var body: some View {
         Form {
@@ -15,18 +29,22 @@ struct HotkeyTab: View {
             }
 
             Section("Global Shortcut") {
+                statusRow
+
                 HStack {
                     Text("Hotkey")
                     Spacer()
 
                     if isRecording {
-                        Text("Press a key combo...")
-                            .foregroundStyle(.blue)
+                        let modString = liveModifierString(liveModifiers)
+                        let hasModifier = !modString.isEmpty
+                        Text(hasModifier ? "\(modString)\u{2026}" : "Hold modifier + key")
+                            .foregroundStyle(hasModifier ? .blue : .secondary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .background(Color.blue.opacity(0.1))
                             .clipShape(RoundedRectangle(cornerRadius: 6))
-                            .accessibilityLabel("Recording keyboard shortcut, press a key combination")
+                            .accessibilityLabel("Recording keyboard shortcut, hold modifier and press key, or press Escape to cancel")
                     } else {
                         Button {
                             isRecording = true
@@ -45,6 +63,7 @@ struct HotkeyTab: View {
                 .background(
                     HotkeyRecorderView(
                         isRecording: $isRecording,
+                        liveModifiers: $liveModifiers,
                         keyCode: Binding(
                             get: { state.hotkeyKeyCode },
                             set: { state.hotkeyKeyCode = $0 }
@@ -65,10 +84,72 @@ struct HotkeyTab: View {
                         onHotkeyChanged?()
                     }
                 }
+
+                if let triggered = state.hotkeyLastTriggered {
+                    HStack {
+                        Text("Last triggered")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text(Self.timeFormatter.string(from: triggered))
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                }
+
+                if let error = state.lastError {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var status: HotkeyStatus {
+        if state.hotkeyKeyCode == nil { return .notConfigured }
+        return state.hotkeyIsListening ? .listening : .needsAccessibility
+    }
+
+    @ViewBuilder
+    private var statusRow: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "circle.fill")
+                .font(.caption2)
+                .foregroundStyle(statusColor)
+            Text(statusText)
+                .foregroundStyle(.secondary)
+            Spacer()
+            if status == .needsAccessibility {
+                Button("Open Accessibility Settings") {
+                    openAccessibilitySettings()
+                }
+                .buttonStyle(.link)
             }
+        }
+    }
+
+    private var statusText: String {
+        switch status {
+        case .listening: return "Listening"
+        case .notConfigured: return "Not configured"
+        case .needsAccessibility: return "Inactive — Accessibility permission needed"
+        }
+    }
+
+    private var statusColor: Color {
+        switch status {
+        case .listening: return .green
+        case .notConfigured: return .gray
+        case .needsAccessibility: return .red
+        }
+    }
+
+    private func openAccessibilitySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
 
     private var hotkeyDisplayString: String {
         guard let keyCode = state.hotkeyKeyCode else { return "Click to record" }
@@ -82,6 +163,15 @@ struct HotkeyTab: View {
             if flags.contains(.maskCommand) { parts.append("\u{2318}") }
         }
         parts.append(keyCodeToString(keyCode))
+        return parts.joined()
+    }
+
+    private func liveModifierString(_ flags: NSEvent.ModifierFlags) -> String {
+        var parts: [String] = []
+        if flags.contains(.control) { parts.append("\u{2303}") }
+        if flags.contains(.option) { parts.append("\u{2325}") }
+        if flags.contains(.shift) { parts.append("\u{21E7}") }
+        if flags.contains(.command) { parts.append("\u{2318}") }
         return parts.joined()
     }
 
@@ -109,6 +199,7 @@ struct HotkeyTab: View {
 /// NSView-based key event recorder that captures the next key combo when `isRecording` is true.
 struct HotkeyRecorderView: NSViewRepresentable {
     @Binding var isRecording: Bool
+    @Binding var liveModifiers: NSEvent.ModifierFlags
     @Binding var keyCode: Int?
     @Binding var modifiers: Int?
     var onRecorded: () -> Void
@@ -120,7 +211,19 @@ struct HotkeyRecorderView: NSViewRepresentable {
                 self.keyCode = code
                 self.modifiers = mods
                 self.isRecording = false
+                self.liveModifiers = []
                 self.onRecorded()
+            }
+        }
+        view.onModifiersChanged = { mods in
+            DispatchQueue.main.async {
+                self.liveModifiers = mods
+            }
+        }
+        view.onCancelled = {
+            DispatchQueue.main.async {
+                self.isRecording = false
+                self.liveModifiers = []
             }
         }
         return view
@@ -136,6 +239,8 @@ struct HotkeyRecorderView: NSViewRepresentable {
     class RecorderNSView: NSView {
         var isRecording = false
         var onKeyCombo: ((Int, Int) -> Void)?
+        var onModifiersChanged: ((NSEvent.ModifierFlags) -> Void)?
+        var onCancelled: (() -> Void)?
 
         override var acceptsFirstResponder: Bool { true }
 
@@ -144,6 +249,13 @@ struct HotkeyRecorderView: NSViewRepresentable {
                 super.keyDown(with: event)
                 return
             }
+
+            // Esc cancels recording without modifying state.
+            if Int(event.keyCode) == kVK_Escape {
+                onCancelled?()
+                return
+            }
+
             // Require at least one modifier key
             let relevantModifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
             guard !event.modifierFlags.intersection(relevantModifiers).isEmpty else { return }
@@ -157,6 +269,15 @@ struct HotkeyRecorderView: NSViewRepresentable {
             if nsFlags.contains(.option) { cgFlags |= CGEventFlags.maskAlternate.rawValue }
             if nsFlags.contains(.control) { cgFlags |= CGEventFlags.maskControl.rawValue }
             onKeyCombo?(code, Int(cgFlags))
+        }
+
+        override func flagsChanged(with event: NSEvent) {
+            guard isRecording else {
+                super.flagsChanged(with: event)
+                return
+            }
+            let relevant: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
+            onModifiersChanged?(event.modifierFlags.intersection(relevant))
         }
     }
 }
